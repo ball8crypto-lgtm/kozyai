@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kozy AI - Your Child's Learning Companion</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Permanent+Marker&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --crayon-orange: #FF6B35;
+            --crayon-purple: #A855F7;
+            --crayon-blue: #3B82F6;
+            --crayon-green: #10B981;
+            --crayon-red: #EF4444;
+            --crayon-yellow: #FCD34D;
+            --paper-bg: #FFFEF7;
+            --pencil-dark: #1E293B;
+        }
+
+        body {
+            font-family: 'Patrick Hand', cursive;
+            background: var(--paper-bg);
+            color: var(--pencil-dark);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Notebook paper texture */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(
+                    transparent,
+                    transparent 30px,
+                    rgba(59, 130, 246, 0.05) 30px,
+                    rgba(59, 130, 246, 0.05) 31px
+                );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Red margin line */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 80px;
+            width: 2px;
+            height: 100%;
+            background: rgba(239, 68, 68, 0.2);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Crayon stroke decorations */
+        .crayon-stroke {
+            position: absolute;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .stroke-1 {
+            width: 150px;
+            height: 150px;
+            border: 8px solid var(--crayon-orange);
+            border-radius: 50%;
+            top: 100px;
+            right: 10%;
+            transform: rotate(15deg);
+        }
+
+        .stroke-2 {
+            width: 100px;
+            height: 100px;
+            border: 6px solid var(--crayon-blue);
+            top: 300px;
+            left: 5%;
+            transform: rotate(-20deg);
+        }
+
+        .stroke-3 {
+            width: 80px;
+            height: 120px;
+            border: 6px solid var(--crayon-yellow);
+            border-radius: 50%;
+            bottom: 200px;
+            right: 15%;
+            transform: rotate(30deg);
+        }
+
+        /* All content */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header - sticky note style */
+        header {
+            position: relative;
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            padding: 2rem 2rem 2.5rem;
+            margin: 2rem auto;
+            max-width: 95%;
+            transform: rotate(-0.5deg);
+            box-shadow: 
+                3px 3px 0 rgba(0,0,0,0.1),
+                6px 6px 0 rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 20px;
+            background: rgba(168, 85, 247, 0.3);
+            border-radius: 2px;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logo-img {
+            width: 70px;
+            height: 70px;
+            transform: rotate(5deg);
+            transition: transform 0.3s;
+        }
+
+        .logo-img:hover {
+            transform: rotate(-5deg) scale(1.1);
+        }
+
+        .logo-text {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 2.5rem;
+            color: var(--crayon-purple);
+            text-shadow: 3px 3px 0 rgba(255, 107, 53, 0.3);
+            transform: rotate(-2deg);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--pencil-dark);
+            font-size: 1.3rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            position: relative;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-menu a:hover {
+            transform: translateY(-2px);
+            border-bottom-color: var(--crayon-orange);
+        }
+
+        /* Hero section - scrapbook collage */
+        .hero {
+            max-width: 1400px;
+            margin: 4rem auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .hero-text {
+            position: relative;
+        }
+
+        .hero-text h1 {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 4.5rem;
+            line-height: 1.1;
+            color: var(--pencil-dark);
+            margin-bottom: 1.5rem;
+            transform: rotate(-1deg);
+        }
+
+        .hero-text .highlight {
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero-text .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: -5px;
+            right: -5px;
+            height: 20px;
+            background: rgba(255, 107, 53, 0.3);
+            transform: rotate(-1deg);
+            z-index: -1;
+        }
+
+        .hero-text p {
+            font-size: 1.4rem;
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+            color: var(--pencil-dark);
+            background: white;
+            padding: 1.5rem;
+            border-left: 5px solid var(--crayon-blue);
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+            transform: rotate(0.5deg);
+        }
+
+        .cta-area {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1.2rem 2.5rem;
+            font-family: 'Caveat', cursive;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: 3px solid var(--pencil-dark);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            background: white;
+            color: var(--pencil-dark);
+            box-shadow: 4px 4px 0 var(--pencil-dark);
+        }
+
+        .btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 var(--pencil-dark);
+        }
+
+        .btn-primary {
+            background: var(--crayon-orange);
+            color: white;
+            border-color: var(--pencil-dark);
+            transform: rotate(-2deg);
+        }
+
+        .btn-secondary {
+            transform: rotate(1deg);
+        }
+
+        /* Polaroid-style feature cards */
+        .hero-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            transform: rotate(1deg);
+        }
+
+        .polaroid-card {
+            background: white;
+            padding: 1rem;
+            box-shadow: 
+                2px 2px 0 rgba(0,0,0,0.1),
+                4px 4px 0 rgba(0,0,0,0.05),
+                6px 6px 0 rgba(0,0,0,0.02);
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .polaroid-card:nth-child(1) {
+            transform: rotate(-3deg);
+        }
+
+        .polaroid-card:nth-child(2) {
+            transform: rotate(2deg);
+        }
+
+        .polaroid-card:nth-child(3) {
+            transform: rotate(3deg);
+        }
+
+        .polaroid-card:nth-child(4) {
+            transform: rotate(-2deg);
+        }
+
+        .polaroid-card:hover {
+            transform: rotate(0deg) scale(1.05) translateY(-10px);
+            box-shadow: 
+                4px 4px 0 rgba(0,0,0,0.15),
+                8px 8px 0 rgba(0,0,0,0.1),
+                12px 12px 0 rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .polaroid-top {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .polaroid-card:nth-child(1) .polaroid-top {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.2));
+        }
+
+        .polaroid-card:nth-child(2) .polaroid-top {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.2));
+        }
+
+        .polaroid-card:nth-child(3) .polaroid-top {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.2));
+        }
+
+        .polaroid-card:nth-child(4) .polaroid-top {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(168, 85, 247, 0.2));
+        }
+
+        .polaroid-bottom {
+            padding: 0.5rem;
+            text-align: center;
+        }
+
+        .polaroid-bottom h3 {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .polaroid-bottom p {
+            font-size: 1rem;
+            color: #64748B;
+        }
+
+        /* Hand-drawn section dividers */
+        .section-divider {
+            margin: 5rem auto;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 2px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--crayon-blue),
+                var(--crayon-blue) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+        }
+
+        .section-divider::before {
+            left: 0;
+        }
+
+        .section-divider::after {
+            right: 0;
+        }
+
+        .section-title {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 3.5rem;
+            display: inline-block;
+            background: var(--paper-bg);
+            padding: 0 2rem;
+            transform: rotate(-1deg);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 10%;
+            right: 10%;
+            height: 15px;
+            background: rgba(252, 211, 77, 0.4);
+            z-index: -1;
+            transform: rotate(1deg);
+        }
+
+        /* Steps section - doodle style */
+        .steps-area {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+        }
+
+        .step-item {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .step-item:nth-child(even) {
+            direction: rtl;
+        }
+
+        .step-item:nth-child(even) > * {
+            direction: ltr;
+        }
+
+        .step-number-box {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border: 4px dashed var(--pencil-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Permanent Marker', cursive;
+            font-size: 4rem;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .step-item:nth-child(1) .step-number-box {
+            background: rgba(239, 68, 68, 0.15);
+            transform: rotate(-5deg);
+        }
+
+        .step-item:nth-child(2) .step-number-box {
+            background: rgba(59, 130, 246, 0.15);
+            transform: rotate(3deg);
+        }
+
+        .step-item:nth-child(3) .step-number-box {
+            background: rgba(16, 185, 129, 0.15);
+            transform: rotate(-3deg);
+        }
+
+        .step-content {
+            background: white;
+            padding: 2rem;
+            border: 3px solid var(--pencil-dark);
+            box-shadow: 5px 5px 0 rgba(0,0,0,0.1);
+        }
+
+        .step-content h3 {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .step-content p {
+            font-size: 1.3rem;
+            line-height: 1.6;
+        }
+
+        /* Washi tape charity section */
+        .charity-banner {
+            margin: 5rem auto;
+            max-width: 1200px;
+            background: white;
+            padding: 3rem;
+            position: relative;
+            border: 4px solid var(--pencil-dark);
+            transform: rotate(-0.5deg);
+        }
+
+        .charity-banner::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 20%;
+            right: 20%;
+            height: 40px;
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(168, 85, 247, 0.3),
+                rgba(168, 85, 247, 0.3) 20px,
+                rgba(59, 130, 246, 0.3) 20px,
+                rgba(59, 130, 246, 0.3) 40px
+            );
+            border: 2px solid rgba(0,0,0,0.1);
+        }
+
+        .charity-banner h2 {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--crayon-purple);
+        }
+
+        .charity-banner p {
+            font-size: 1.4rem;
+            line-height: 1.8;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .charity-highlight {
+            background: var(--crayon-yellow);
+            padding: 1.5rem;
+            text-align: center;
+            font-family: 'Permanent Marker', cursive;
+            font-size: 2rem;
+            border: 3px dashed var(--pencil-dark);
+            margin: 2rem 0;
+            transform: rotate(1deg);
+        }
+
+        /* Sketchbook chat demo */
+        .demo-area {
+            max-width: 900px;
+            margin: 5rem auto;
+            padding: 2rem;
+        }
+
+        .demo-title {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            transform: rotate(-1deg);
+        }
+
+        .chat-container {
+            background: white;
+            border: 4px solid var(--pencil-dark);
+            padding: 2rem;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.1);
+        }
+
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 2rem;
+        }
+
+        .chat-message {
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            animation: popIn 0.4s ease-out;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .chat-message.from-user {
+            flex-direction: row-reverse;
+        }
+
+        .msg-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+            border: 3px solid var(--pencil-dark);
+        }
+
+        .chat-message.from-kozy .msg-avatar {
+            background: linear-gradient(135deg, var(--crayon-orange), var(--crayon-purple));
+        }
+
+        .chat-message.from-user .msg-avatar {
+            background: var(--crayon-blue);
+        }
+
+        .msg-bubble {
+            background: #F1F5F9;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--pencil-dark);
+            max-width: 70%;
+            font-size: 1.2rem;
+        }
+
+        .chat-message.from-user .msg-bubble {
+            background: var(--crayon-blue);
+            color: white;
+            border-color: var(--pencil-dark);
+        }
+
+        .input-area {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 1rem;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.2rem;
+            border: 3px solid var(--pencil-dark);
+            background: white;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            box-shadow: inset 3px 3px 0 rgba(0,0,0,0.1);
+        }
+
+        .send-button {
+            padding: 1rem 2rem;
+            background: var(--crayon-orange);
+            color: white;
+            border: 3px solid var(--pencil-dark);
+            font-family: 'Caveat', cursive;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 var(--pencil-dark);
+            transition: all 0.2s;
+        }
+
+        .send-button:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 var(--pencil-dark);
+        }
+
+        .quick-prompts {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .prompt-chip {
+            padding: 0.7rem 1.2rem;
+            background: white;
+            border: 2px solid var(--crayon-purple);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .prompt-chip:hover {
+            background: var(--crayon-purple);
+            color: white;
+            transform: rotate(-2deg) scale(1.05);
+        }
+
+        /* Footer - torn paper edge */
+        footer {
+            margin-top: 5rem;
+            background: var(--pencil-dark);
+            color: white;
+            padding: 3rem 2rem;
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: linear-gradient(
+                45deg,
+                transparent 33.33%,
+                var(--pencil-dark) 33.33%,
+                var(--pencil-dark) 66.66%,
+                transparent 66.66%
+            ),
+            linear-gradient(
+                -45deg,
+                transparent 33.33%,
+                var(--pencil-dark) 33.33%,
+                var(--pencil-dark) 66.66%,
+                transparent 66.66%
+            );
+            background-size: 30px 40px;
+            background-position: 0 0, 15px 0;
+        }
+
+        .footer-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .footer-brand h3 {
+            font-family: 'Permanent Marker', cursive;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--crayon-orange);
+        }
+
+        .footer-section h4 {
+            font-family: 'Caveat', cursive;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section a {
+            color: #CBD5E1;
+            text-decoration: none;
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: var(--crayon-orange);
+            transform: translateX(5px);
+        }
+
+        .social-row {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-btn {
+            width: 50px;
+            height: 50px;
+            background: white;
+            color: var(--pencil-dark);
+            border: 3px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .social-btn:hover {
+            background: var(--crayon-orange);
+            border-color: var(--crayon-orange);
+            color: white;
+            transform: rotate(15deg) scale(1.1);
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 2px dashed rgba(255,255,255,0.2);
+            font-size: 1.1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-text h1 {
+                font-size: 3rem;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .step-item {
+                grid-template-columns: 1fr;
+            }
+
+            .step-item:nth-child(even) {
+                direction: ltr;
+            }
+
+            .nav-menu {
+                display: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .hero-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="crayon-stroke stroke-1"></div>
+    <div class="crayon-stroke stroke-2"></div>
+    <div class="crayon-stroke stroke-3"></div>
+
+    <div class="content-wrapper">
+        <header>
+            <nav>
+                <div class="logo-section">
+                    <svg class="logo-img" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="125" r="45" fill="none" stroke="#A855F7" stroke-width="8"/>
+                        <path d="M 75 125 Q 75 110 85 110 Q 85 125 85 125" fill="#FF6B35" stroke="#FF6B35" stroke-width="2"/>
+                        <path d="M 105 125 Q 105 90 115 90 Q 115 125 115 125" fill="#A855F7" stroke="#A855F7" stroke-width="2"/>
+                        <ellipse cx="100" cy="140" rx="20" ry="15" fill="none" stroke="#FF6B35" stroke-width="6"/>
+                        <ellipse cx="50" cy="100" rx="10" ry="25" fill="#FF6B35" transform="rotate(-30 50 100)"/>
+                        <ellipse cx="65" cy="70" rx="10" ry="30" fill="#10B981" transform="rotate(-15 65 70)"/>
+                        <ellipse cx="85" cy="55" rx="10" ry="30" fill="#EF4444" transform="rotate(-5 85 55)"/>
+                        <ellipse cx="110" cy="55" rx="10" ry="30" fill="#3B82F6" transform="rotate(5 110 55)"/>
+                        <ellipse cx="130" cy="70" rx="10" ry="25" fill="#FCD34D" transform="rotate(15 130 70)"/>
+                    </svg>
+                    <div class="logo-text">Kozy</div>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#how">How It Works</a></li>
+                    <li><a href="#mission">Mission</a></li>
+                    <li><a href="#try">Try It</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <div class="hero-text">
+                <h1>Your Kid's New <span class="highlight">Learning Buddy</span></h1>
+                <p>Kozy AI helps children with homework, makes awesome art, and turns questions into adventures. Just mention @kozyfun on X and watch the magic happen. Best part? Every chat supports childcare programs for families who need it.</p>
+                <div class="cta-area">
+                    <a href="https://x.com/kozyfun" class="btn btn-primary" target="_blank">Find Us on X</a>
+                    <a href="#try" class="btn btn-secondary">See It Work</a>
+                </div>
+            </div>
+            <div class="hero-cards">
+                <div class="polaroid-card">
+                    <div class="polaroid-top">📚</div>
+                    <div class="polaroid-bottom">
+                        <h3>Homework Help</h3>
+                        <p>Math, science, reading and more</p>
+                    </div>
+                </div>
+                <div class="polaroid-card">
+                    <div class="polaroid-top">🎨</div>
+                    <div class="polaroid-bottom">
+                        <h3>Creative Art</h3>
+                        <p>Custom drawings on request</p>
+                    </div>
+                </div>
+                <div class="polaroid-card">
+                    <div class="polaroid-top">💡</div>
+                    <div class="polaroid-bottom">
+                        <h3>Explore Topics</h3>
+                        <p>Learn anything the fun way</p>
+                    </div>
+                </div>
+                <div class="polaroid-card">
+                    <div class="polaroid-top">❤️</div>
+                    <div class="polaroid-bottom">
+                        <h3>Help Families</h3>
+                        <p>Every chat funds childcare</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider" id="how">
+            <h2 class="section-title">How It Works</h2>
+        </div>
+
+        <div class="steps-area">
+            <div class="step-item">
+                <div class="step-number-box">1</div>
+                <div class="step-content">
+                    <h3>Mention @kozyfun</h3>
+                    <p>Head to X and mention @kozyfun with your question, homework problem, or creative request. It's that simple.</p>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-number-box">2</div>
+                <div class="step-content">
+                    <h3>Kozy Jumps In</h3>
+                    <p>Our AI buddy understands what you need and gives helpful answers, clear explanations, or creates custom artwork.</p>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-number-box">3</div>
+                <div class="step-content">
+                    <h3>Learn and Give Back</h3>
+                    <p>Get instant learning support while helping fund childcare programs. Every interaction makes a real difference.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-divider" id="mission"></div>
+
+        <div class="charity-banner">
+            <h2>When Kids Learn, Families Win</h2>
+            <p>Kozy isn't just an AI learning tool. It's a project with purpose. We send 100% of our creator fees directly to Child Care Aware of America, supporting childcare programs that help families across the country.</p>
+            <div class="charity-highlight">Every Question = Real Impact</div>
+            <p>Your child gets smarter. Other children get access to quality care. That's the Kozy way.</p>
+            <div style="text-align: center;">
+                <a href="https://info.childcareaware.org/donate-to-child-care-aware-of-america" class="btn btn-primary" target="_blank">Meet Our Partner</a>
+            </div>
+        </div>
+
+        <div class="section-divider" id="try">
+            <h2 class="section-title">Try Kozy Now</h2>
+        </div>
+
+        <div class="demo-area">
+            <div class="chat-container">
+                <div class="messages-area" id="msgArea">
+                    <div class="chat-message from-kozy">
+                        <div class="msg-avatar">K</div>
+                        <div class="msg-bubble">
+                            Hey there! I'm Kozy. I help with homework, make drawings, and answer questions. What do you want to explore today?
+                        </div>
+                    </div>
+                </div>
+                <div class="input-area">
+                    <input type="text" class="chat-input" id="userInput" placeholder="Type your question here...">
+                    <button class="send-button" onclick="sendMsg()">Send</button>
+                </div>
+                <div class="quick-prompts">
+                    <div class="prompt-chip" onclick="usePrompt('Help with fractions')">Help with fractions</div>
+                    <div class="prompt-chip" onclick="usePrompt('Draw a space rocket')">Draw a space rocket</div>
+                    <div class="prompt-chip" onclick="usePrompt('Explain gravity')">Explain gravity</div>
+                    <div class="prompt-chip" onclick="usePrompt('Tell me about dinosaurs')">Tell me about dinosaurs</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>Kozy AI</h3>
+                    <p>Making learning accessible and fun while supporting families through childcare funding. Every chat counts.</p>
+                    <div class="social-row">
+                        <a href="https://x.com/kozyfun" class="social-btn" target="_blank">X</a>
+                        <a href="#" class="social-btn">@</a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Navigate</h4>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how">How It Works</a></li>
+                        <li><a href="#mission">Our Mission</a></li>
+                        <li><a href="#try">Try Demo</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="https://info.childcareaware.org/donate-to-child-care-aware-of-america" target="_blank">Support Childcare</a></li>
+                        <li><a href="#">Privacy</a></li>
+                        <li><a href="#">Terms</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-note">
+                2026 Kozy AI Project - Built with love for kids and families
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        function sendMsg() {
+            const input = document.getElementById('userInput');
+            const msg = input.value.trim();
+            
+            if (!msg) return;
+            
+            const area = document.getElementById('msgArea');
+            
+            const userDiv = document.createElement('div');
+            userDiv.className = 'chat-message from-user';
+            userDiv.innerHTML = `
+                <div class="msg-avatar">U</div>
+                <div class="msg-bubble">${msg}</div>
+            `;
+            area.appendChild(userDiv);
+            
+            input.value = '';
+            
+            setTimeout(() => {
+                const kozyDiv = document.createElement('div');
+                kozyDiv.className = 'chat-message from-kozy';
+                
+                let reply = '';
+                const lower = msg.toLowerCase();
+                
+                if (lower.includes('math') || lower.includes('fraction') || lower.includes('homework')) {
+                    reply = "I can totally help with that! On X, mention @kozyfun with your specific math question and I'll walk you through it step by step. Understanding is what matters most!";
+                } else if (lower.includes('draw') || lower.includes('art') || lower.includes('rocket')) {
+                    reply = "Drawing time! Mention @kozyfun on X with what you want me to create, and I'll make something cool just for you!";
+                } else if (lower.includes('science') || lower.includes('gravity') || lower.includes('explain')) {
+                    reply = "Science questions are the best! Gravity pulls things down to Earth. Want to know more? Hit up @kozyfun on X and let's dive deeper!";
+                } else if (lower.includes('dinosaur')) {
+                    reply = "Dinosaurs ruled Earth for 165 million years! Fun fact: some were as small as chickens. For more dino facts, find me at @kozyfun on X!";
+                } else {
+                    reply = "Awesome question! I'm ready to help with homework, create art, or explain anything you're curious about. Just mention @kozyfun on X with your question, and remember - every chat helps support childcare!";
+                }
+                
+                kozyDiv.innerHTML = `
+                    <div class="msg-avatar">K</div>
+                    <div class="msg-bubble">${reply}</div>
+                `;
+                area.appendChild(kozyDiv);
+                area.scrollTop = area.scrollHeight;
+            }, 800);
+            
+            area.scrollTop = area.scrollHeight;
+        }
+        
+        function usePrompt(text) {
+            document.getElementById('userInput').value = text;
+            sendMsg();
+        }
+        
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMsg();
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
